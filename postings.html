@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Job Postings{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title"><span>Job Postings</span></div><a href="/postings/add" class="btn btn-primary">+ Add Posting</a></div>
+<div class="glass"><div class="table-wrap">
+<table>
+    <thead><tr><th>#</th><th>Company</th><th>Title</th><th>Type</th><th>Location</th><th>Deadline</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for p in postings %}
+    <tr>
+        <td style="color:var(--muted);font-size:12px">{{ p.posting_id }}</td>
+        <td style="font-weight:500">{{ p.company_name }}</td>
+        <td>{{ p.title }}</td>
+        <td><span class="badge badge-Applied" style="font-size:11px">{{ p.type }}</span></td>
+        <td style="color:var(--muted)">{{ p.location or '—' }}</td>
+        <td style="color:var(--muted);font-size:13px">{{ p.deadline or '—' }}</td>
+        <td><div style="display:flex;gap:6px">
+            <a href="/postings/edit/{{ p.posting_id }}" class="btn btn-ghost btn-sm">Edit</a>
+            <a href="/postings/delete/{{ p.posting_id }}" class="btn btn-danger btn-sm" onclick="return confirm('Delete posting?')">Del</a>
+        </div></td>
+    </tr>
+    {% else %}<tr><td colspan="7" class="empty">No postings yet.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div></div>
+{% endblock %}

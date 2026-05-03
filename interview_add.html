@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Add Interview{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title">Add <span>Interview</span></div><a href="/interviews" class="btn btn-ghost">← Back</a></div>
+<div class="glass form-card"><div class="form-inner">
+<form method="POST">
+    <div class="form-group"><label>Application</label>
+        <select name="app_id" required><option value="">Select application...</option>
+        {% for a in apps %}<option value="{{ a.app_id }}">App #{{ a.app_id }} — {{ a.candidate }} @ {{ a.company }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="form-group"><label>Round</label><input type="number" name="round" value="1" min="1"></div>
+    <div class="form-group"><label>Format</label>
+        <select name="format"><option>Phone</option><option>Video</option><option>On-site</option><option>Technical</option><option>Behavioral</option></select>
+    </div>
+    <div class="form-group"><label>Scheduled At</label><input type="datetime-local" name="scheduled_at"></div>
+    <div class="form-group"><label>Feedback</label><textarea name="feedback"></textarea></div>
+    <div class="form-actions"><button type="submit" class="btn btn-primary">Save</button><a href="/interviews" class="btn btn-ghost">Cancel</a></div>
+</form>
+</div></div>
+{% endblock %}

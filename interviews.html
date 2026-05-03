@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Interviews{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title"><span>Interviews</span></div><a href="/interviews/add" class="btn btn-primary">+ Add Interview</a></div>
+<div class="glass"><div class="table-wrap">
+<table>
+    <thead><tr><th>#</th><th>Candidate</th><th>Company</th><th>Job</th><th>Round</th><th>Format</th><th>Scheduled</th><th>Feedback</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for i in interviews %}
+    <tr>
+        <td style="color:var(--muted);font-size:12px">{{ i.interview_id }}</td>
+        <td style="font-weight:500">{{ i.candidate }}</td>
+        <td>{{ i.company }}</td>
+        <td style="color:var(--muted)">{{ i.job_title }}</td>
+        <td style="text-align:center">{{ i.round }}</td>
+        <td><span class="badge badge-Interview" style="font-size:11px">{{ i.format }}</span></td>
+        <td style="color:var(--muted);font-size:13px">{{ i.scheduled_at or '—' }}</td>
+        <td style="color:var(--muted);font-size:13px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ i.feedback or '—' }}</td>
+        <td><div style="display:flex;gap:6px">
+            <a href="/interviews/edit/{{ i.interview_id }}" class="btn btn-ghost btn-sm">Edit</a>
+            <a href="/interviews/delete/{{ i.interview_id }}" class="btn btn-danger btn-sm" onclick="return confirm('Delete?')">Del</a>
+        </div></td>
+    </tr>
+    {% else %}<tr><td colspan="9" class="empty">No interviews yet.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div></div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Edit Company{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title">Edit <span>Company</span></div><a href="/companies" class="btn btn-ghost">← Back</a></div>
+<div class="glass form-card"><div class="form-inner">
+<form method="POST">
+    <div class="form-group"><label>Company Name</label><input type="text" name="name" value="{{ company.name }}" required></div>
+    <div class="form-group"><label>Industry</label><input type="text" name="industry" value="{{ company.industry or '' }}"></div>
+    <div class="form-group"><label>Website</label><input type="url" name="website" value="{{ company.website or '' }}"></div>
+    <div class="form-group"><label>Location</label><input type="text" name="location" value="{{ company.location or '' }}"></div>
+    <div class="form-actions"><button type="submit" class="btn btn-primary">Update</button><a href="/companies" class="btn btn-ghost">Cancel</a></div>
+</form>
+</div></div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Contacts{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title"><span>Contacts</span></div><a href="/contacts/add" class="btn btn-primary">+ Add Contact</a></div>
+<div class="glass"><div class="table-wrap">
+<table>
+    <thead><tr><th>#</th><th>Name</th><th>Role</th><th>Company</th><th>Email</th><th>LinkedIn</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for c in contacts %}
+    <tr>
+        <td style="color:var(--muted);font-size:12px">{{ c.contact_id }}</td>
+        <td style="font-weight:500">{{ c.name }}</td>
+        <td style="color:var(--muted)">{{ c.role or '—' }}</td>
+        <td>{{ c.company_name }}</td>
+        <td style="color:var(--accent);font-size:13px">{{ c.email or '—' }}</td>
+        <td><a href="{{ c.linkedin }}" target="_blank" style="color:var(--accent2);font-size:13px">{{ c.linkedin or '—' }}</a></td>
+        <td><div style="display:flex;gap:6px">
+            <a href="/contacts/edit/{{ c.contact_id }}" class="btn btn-ghost btn-sm">Edit</a>
+            <a href="/contacts/delete/{{ c.contact_id }}" class="btn btn-danger btn-sm" onclick="return confirm('Delete?')">Del</a>
+        </div></td>
+    </tr>
+    {% else %}<tr><td colspan="7" class="empty">No contacts yet.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div></div>
+{% endblock %}

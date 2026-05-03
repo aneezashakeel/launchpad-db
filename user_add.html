@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Add User{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title">Add <span>User</span></div><a href="/users" class="btn btn-ghost">← Back</a></div>
+<div class="glass form-card"><div class="form-inner">
+<form method="POST">
+    <div class="form-group"><label>Name</label><input type="text" name="name" required></div>
+    <div class="form-group"><label>Email</label><input type="email" name="email" required></div>
+    <div class="form-group"><label>Graduation Year</label><input type="number" name="grad_year" min="2020" max="2030"></div>
+    <div class="form-group"><label>University</label><input type="text" name="university"></div>
+    <div class="form-actions"><button type="submit" class="btn btn-primary">Save</button><a href="/users" class="btn btn-ghost">Cancel</a></div>
+</form>
+</div></div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Skills{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title"><span>Skills</span></div><a href="/skills/add" class="btn btn-primary">+ Add Skill</a></div>
+<div class="glass"><div class="table-wrap">
+<table>
+    <thead><tr><th>#</th><th>Skill</th><th>Level</th><th>Job Posting</th><th>Company</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for s in skills %}
+    <tr>
+        <td style="color:var(--muted);font-size:12px">{{ s.skill_id }}</td>
+        <td style="font-weight:500">{{ s.skill_name }}</td>
+        <td><span class="badge {% if s.level=='Advanced' %}badge-Offer{% elif s.level=='Intermediate' %}badge-Interview{% else %}badge-Applied{% endif %}">{{ s.level }}</span></td>
+        <td>{{ s.job_title }}</td>
+        <td style="color:var(--muted)">{{ s.company }}</td>
+        <td><div style="display:flex;gap:6px">
+            <a href="/skills/edit/{{ s.skill_id }}" class="btn btn-ghost btn-sm">Edit</a>
+            <a href="/skills/delete/{{ s.skill_id }}" class="btn btn-danger btn-sm" onclick="return confirm('Delete?')">Del</a>
+        </div></td>
+    </tr>
+    {% else %}<tr><td colspan="6" class="empty">No skills yet.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div></div>
+{% endblock %}

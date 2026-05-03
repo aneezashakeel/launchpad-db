@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Status Log{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div class="page-title">⚡ Status <span>Log</span></div>
+    <span style="color:var(--muted);font-size:13px">Auto-populated by trigger</span>
+</div>
+<div class="glass"><div class="table-wrap">
+<table>
+    <thead><tr><th>#</th><th>App ID</th><th>Candidate</th><th>Old Status</th><th>New Status</th><th>Changed At</th></tr></thead>
+    <tbody>
+    {% for l in logs %}
+    <tr>
+        <td style="color:var(--muted);font-size:12px">{{ l.log_id }}</td>
+        <td>{{ l.app_id }}</td>
+        <td style="font-weight:500">{{ l.candidate }}</td>
+        <td><span class="badge badge-{{ l.old_status }}">{{ l.old_status }}</span></td>
+        <td><span class="badge badge-{{ l.new_status }}">{{ l.new_status }}</span></td>
+        <td style="color:var(--muted);font-size:13px">{{ l.changed_at }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="empty">No status changes logged yet. Edit an application's status to see the trigger in action!</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div></div>
+{% endblock %}

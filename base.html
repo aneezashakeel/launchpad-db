@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LaunchPad — {% block title %}{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:       #0a0e1a;
+            --surface:  rgba(255,255,255,0.06);
+            --border:   rgba(255,255,255,0.12);
+            --glow:     rgba(120,180,255,0.15);
+            --accent:   #7eb4ff;
+            --accent2:  #b07eff;
+            --green:    #5effc4;
+            --orange:   #ffb347;
+            --red:      #ff6b6b;
+            --text:     #e8eeff;
+            --muted:    rgba(180,195,230,0.55);
+            --radius:   16px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── Background mesh ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 20% 10%, rgba(120,100,255,0.18) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 50% at 80% 80%, rgba(60,160,255,0.14) 0%, transparent 60%),
+                radial-gradient(ellipse 40% 40% at 50% 50%, rgba(100,220,180,0.07) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            position: fixed;
+            left: 0; top: 0; bottom: 0;
+            width: 230px;
+            background: rgba(10,14,30,0.85);
+            backdrop-filter: blur(24px);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 32px 0;
+            z-index: 100;
+        }
+
+        .logo {
+            padding: 0 28px 32px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+        .logo-mark {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 22px;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .logo-sub {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-section {
+            padding: 0 16px;
+            flex: 1;
+        }
+        .nav-label {
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            padding: 0 12px;
+            margin: 16px 0 8px;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            margin-bottom: 2px;
+        }
+        .nav-link:hover, .nav-link.active {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .nav-link.active { color: var(--accent); }
+        .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+        /* ── Main layout ── */
+        .main {
+            margin-left: 230px;
+            padding: 40px 44px;
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+        }
+
+        /* ── Page header ── */
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 36px;
+        }
+        .page-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .page-title span { color: var(--accent); }
+
+        /* ── Glass card ── */
+        .glass {
+            background: var(--surface);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+        }
+
+        /* ── Table ── */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        thead tr { border-bottom: 1px solid var(--border); }
+        th {
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        td {
+            padding: 14px 16px;
+            font-size: 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            vertical-align: middle;
+        }
+        tbody tr:hover td { background: rgba(255,255,255,0.03); }
+        tbody tr:last-child td { border-bottom: none; }
+
+        /* ── Status badges ── */
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .badge-Applied   { background: rgba(120,180,255,0.15); color: var(--accent); border: 1px solid rgba(120,180,255,0.3); }
+        .badge-Interview { background: rgba(255,179,71,0.15); color: var(--orange); border: 1px solid rgba(255,179,71,0.3); }
+        .badge-Offer     { background: rgba(94,255,196,0.12); color: var(--green); border: 1px solid rgba(94,255,196,0.3); }
+        .badge-Rejected  { background: rgba(255,107,107,0.12); color: var(--red); border: 1px solid rgba(255,107,107,0.3); }
+
+        /* ── Buttons ── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            border: none;
+            transition: all 0.2s;
+            font-family: 'DM Sans', sans-serif;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, rgba(120,180,255,0.25), rgba(176,126,255,0.25));
+            color: var(--accent);
+            border: 1px solid rgba(120,180,255,0.35);
+        }
+        .btn-primary:hover { background: linear-gradient(135deg, rgba(120,180,255,0.4), rgba(176,126,255,0.4)); }
+        .btn-ghost {
+            background: var(--surface);
+            color: var(--muted);
+            border: 1px solid var(--border);
+        }
+        .btn-ghost:hover { color: var(--text); }
+        .btn-danger {
+            background: rgba(255,107,107,0.1);
+            color: var(--red);
+            border: 1px solid rgba(255,107,107,0.25);
+        }
+        .btn-danger:hover { background: rgba(255,107,107,0.2); }
+        .btn-sm { padding: 5px 12px; font-size: 12px; border-radius: 8px; }
+
+        /* ── Forms ── */
+        .form-card {
+            max-width: 600px;
+        }
+        .form-inner { padding: 32px; }
+        .form-group { margin-bottom: 20px; }
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 11px 14px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: rgba(120,180,255,0.5);
+            box-shadow: 0 0 0 3px rgba(120,180,255,0.08);
+        }
+        select option { background: #1a1f35; color: var(--text); }
+        textarea { resize: vertical; min-height: 90px; }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            padding-top: 8px;
+        }
+
+        /* ── Stat cards ── */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        .stat-card {
+            padding: 22px 24px;
+            border-radius: var(--radius);
+        }
+        .stat-label {
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+        .stat-value {
+            font-family: 'Syne', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        /* ── Flash / empty ── */
+        .empty {
+            text-align: center;
+            padding: 60px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* ── Report bars ── */
+        .bar-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 10px;
+        }
+        .bar-label { width: 120px; font-size: 13px; color: var(--muted); text-align: right; }
+        .bar-track { flex: 1; height: 8px; background: rgba(255,255,255,0.07); border-radius: 99px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.8s; }
+        .bar-count { font-size: 13px; font-weight: 600; color: var(--text); width: 24px; }
+    </style>
+    {% block extra_style %}{% endblock %}
+</head>
+<body>
+
+<nav class="sidebar">
+    <div class="logo">
+        <div class="logo-mark">LaunchPad</div>
+        <div class="logo-sub">CS-GY 6083 · Spring 2026</div>
+    </div>
+    <div class="nav-section">
+        <div class="nav-label">Main</div>
+        <a href="/" class="nav-link {% if request.path == '/' %}active{% endif %}">
+            <span class="nav-icon">🏠</span> Dashboard
+        </a>
+        <a href="/report" class="nav-link {% if request.path == '/report' %}active{% endif %}">
+            <span class="nav-icon">📊</span> Report
+        </a>
+        <a href="/status-log" class="nav-link {% if request.path == '/status-log' %}active{% endif %}">
+            <span class="nav-icon">⚡</span> Status Log
+        </a>
+
+        <div class="nav-label">Tables</div>
+        <a href="/users" class="nav-link {% if '/users' in request.path %}active{% endif %}">
+            <span class="nav-icon">👤</span> Users
+        </a>
+        <a href="/companies" class="nav-link {% if '/companies' in request.path %}active{% endif %}">
+            <span class="nav-icon">🏢</span> Companies
+        </a>
+        <a href="/postings" class="nav-link {% if '/postings' in request.path %}active{% endif %}">
+            <span class="nav-icon">📋</span> Job Postings
+        </a>
+        <a href="/interviews" class="nav-link {% if '/interviews' in request.path %}active{% endif %}">
+            <span class="nav-icon">🎙️</span> Interviews
+        </a>
+        <a href="/contacts" class="nav-link {% if '/contacts' in request.path %}active{% endif %}">
+            <span class="nav-icon">📇</span> Contacts
+        </a>
+        <a href="/skills" class="nav-link {% if '/skills' in request.path %}active{% endif %}">
+            <span class="nav-icon">🧠</span> Skills
+        </a>
+    </div>
+</nav>
+
+<main class="main">
+    {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

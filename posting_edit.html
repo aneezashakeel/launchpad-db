@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Edit Posting{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title">Edit <span>Posting</span></div><a href="/postings" class="btn btn-ghost">← Back</a></div>
+<div class="glass form-card"><div class="form-inner">
+<form method="POST">
+    <div class="form-group"><label>Company</label>
+        <select name="company_id" required>
+        {% for c in companies %}<option value="{{ c.company_id }}" {% if c.company_id == posting.company_id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="form-group"><label>Job Title</label><input type="text" name="title" value="{{ posting.title }}" required></div>
+    <div class="form-group"><label>Type</label>
+        <select name="type">{% for t in ['Full-Time','Internship','Part-Time','Contract'] %}<option {% if posting.type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+    </div>
+    <div class="form-group"><label>Location</label><input type="text" name="location" value="{{ posting.location or '' }}"></div>
+    <div class="form-group"><label>Deadline</label><input type="date" name="deadline" value="{{ posting.deadline or '' }}"></div>
+    <div class="form-actions"><button type="submit" class="btn btn-primary">Update</button><a href="/postings" class="btn btn-ghost">Cancel</a></div>
+</form>
+</div></div>
+{% endblock %}

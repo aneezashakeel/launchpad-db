@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Edit Contact{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title">Edit <span>Contact</span></div><a href="/contacts" class="btn btn-ghost">← Back</a></div>
+<div class="glass form-card"><div class="form-inner">
+<form method="POST">
+    <div class="form-group"><label>Name</label><input type="text" name="name" value="{{ contact.name }}" required></div>
+    <div class="form-group"><label>Role</label><input type="text" name="role" value="{{ contact.role or '' }}"></div>
+    <div class="form-group"><label>Company</label>
+        <select name="company_id" required>
+        {% for c in companies %}<option value="{{ c.company_id }}" {% if c.company_id == contact.company_id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="form-group"><label>Linked Application</label>
+        <select name="app_id"><option value="">None</option>
+        {% for a in apps %}<option value="{{ a.app_id }}" {% if a.app_id == contact.app_id %}selected{% endif %}>App #{{ a.app_id }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="form-group"><label>Email</label><input type="email" name="email" value="{{ contact.email or '' }}"></div>
+    <div class="form-group"><label>LinkedIn URL</label><input type="url" name="linkedin" value="{{ contact.linkedin or '' }}"></div>
+    <div class="form-actions"><button type="submit" class="btn btn-primary">Update</button><a href="/contacts" class="btn btn-ghost">Cancel</a></div>
+</form>
+</div></div>
+{% endblock %}

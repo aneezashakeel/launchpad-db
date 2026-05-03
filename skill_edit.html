@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Edit Skill{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title">Edit <span>Skill</span></div><a href="/skills" class="btn btn-ghost">← Back</a></div>
+<div class="glass form-card"><div class="form-inner">
+<form method="POST">
+    <div class="form-group"><label>Job Posting</label>
+        <select name="posting_id" required>
+        {% for p in postings %}<option value="{{ p.posting_id }}" {% if p.posting_id == skill.posting_id %}selected{% endif %}>{{ p.company }} — {{ p.title }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="form-group"><label>Skill Name</label><input type="text" name="skill_name" value="{{ skill.skill_name }}" required></div>
+    <div class="form-group"><label>Level</label>
+        <select name="level">{% for l in ['Beginner','Intermediate','Advanced'] %}<option {% if skill.level == l %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    </div>
+    <div class="form-actions"><button type="submit" class="btn btn-primary">Update</button><a href="/skills" class="btn btn-ghost">Cancel</a></div>
+</form>
+</div></div>
+{% endblock %}

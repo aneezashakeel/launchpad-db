@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Add Company{% endblock %}
+{% block content %}
+<div class="page-header"><div class="page-title">Add <span>Company</span></div><a href="/companies" class="btn btn-ghost">← Back</a></div>
+<div class="glass form-card"><div class="form-inner">
+<form method="POST">
+    <div class="form-group"><label>Company Name</label><input type="text" name="name" required></div>
+    <div class="form-group"><label>Industry</label><input type="text" name="industry"></div>
+    <div class="form-group"><label>Website</label><input type="url" name="website" placeholder="https://..."></div>
+    <div class="form-group"><label>Location</label><input type="text" name="location"></div>
+    <div class="form-actions"><button type="submit" class="btn btn-primary">Save</button><a href="/companies" class="btn btn-ghost">Cancel</a></div>
+</form>
+</div></div>
+{% endblock %}

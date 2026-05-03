@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Edit Application{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div class="page-title">Edit <span>Application</span></div>
+    <a href="/" class="btn btn-ghost">← Back</a>
+</div>
+<div class="glass form-card">
+<div class="form-inner">
+<form method="POST">
+    <div class="form-group">
+        <label>Candidate</label>
+        <select name="user_id" required>
+            {% for u in users %}<option value="{{ u.user_id }}" {% if u.user_id == application.user_id %}selected{% endif %}>{{ u.name }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Job Posting</label>
+        <select name="posting_id" required>
+            {% for p in postings %}<option value="{{ p.posting_id }}" {% if p.posting_id == application.posting_id %}selected{% endif %}>{{ p.company }} — {{ p.title }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Status</label>
+        <select name="status">
+            {% for s in ['Applied','Interview','Offer','Rejected'] %}
+            <option {% if application.status == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Applied Date</label>
+        <input type="date" name="applied_date" value="{{ application.applied_date }}" required>
+    </div>
+    <div class="form-group">
+        <label>Notes</label>
+        <textarea name="notes">{{ application.notes or '' }}</textarea>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Update</button>
+        <a href="/" class="btn btn-ghost">Cancel</a>
+    </div>
+</form>
+</div>
+</div>
+{% endblock %}

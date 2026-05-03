@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Report
+<!-- Candidate stats from stored procedure 2 -->
+<div class="glass" style="margin-bottom:24px">
+    <div style="padding:24px 28px 16px">
+        <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700">Candidate Stats</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">Retrieved via stored procedure <code style="background:rgba(255,255,255,0.07);padding:2px 6px;border-radius:4px">CALL get_candidate_stats(1)</code> — calls <code style="background:rgba(255,255,255,0.07);padding:2px 6px;border-radius:4px">count_interviews()</code> function internally</div>
+    </div>
+    <div class="table-wrap">
+    <table>
+        <thead><tr><th>App #</th><th>Company</th><th>Job Title</th><th>Status</th><th>Applied</th><th>Interview Rounds</th></tr></thead>
+        <tbody>
+        {% for row in candidate_stats %}
+        <tr>
+            <td style="color:var(--muted);font-size:12px">{{ row.app_id }}</td>
+            <td style="font-weight:500">{{ row.company }}</td>
+            <td>{{ row.job_title }}</td>
+            <td><span class="badge badge-{{ row.status }}">{{ row.status }}</span></td>
+            <td style="color:var(--muted);font-size:13px">{{ row.applied_date }}</td>
+            <td style="text-align:center"><span class="badge badge-Applied">{{ row.interview_rounds }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty">No data.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+
+<!-- Interview summary from second view -->
+<div class="glass">
+    <div style="padding:24px 28px 16px">
+        <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700">Interview Summary</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">Retrieved from VIEW <code style="background:rgba(255,255,255,0.07);padding:2px 6px;border-radius:4px">interview_summary</code> — joins INTERVIEW, APPLICATION, USER, JOB_POSTING, COMPANY</div>
+    </div>
+    <div class="table-wrap">
+    <table>
+        <thead><tr><th>#</th><th>Candidate</th><th>Company</th><th>Job</th><th>Round</th><th>Format</th><th>Scheduled</th><th>App Status</th></tr></thead>
+        <tbody>
+        {% for row in interview_summary %}
+        <tr>
+            <td style="color:var(--muted);font-size:12px">{{ row.interview_id }}</td>
+            <td style="font-weight:500">{{ row.candidate }}</td>
+            <td>{{ row.company }}</td>
+            <td style="color:var(--muted)">{{ row.job_title }}</td>
+            <td style="text-align:center">{{ row.round }}</td>
+            <td><span class="badge badge-Interview" style="font-size:11px">{{ row.format }}</span></td>
+            <td style="color:var(--muted);font-size:13px">{{ row.scheduled_at or '—' }}</td>
+            <td><span class="badge badge-{{ row.application_status }}">{{ row.application_status }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty">No interviews yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div class="page-title">📊 <span>Aggregation Report</span></div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px">
+
+    <!-- By Status -->
+    <div class="glass" style="padding:28px">
+        <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:20px">Applications by Status</div>
+        {% set total = namespace(n=0) %}
+        {% for row in by_status %}{% set total.n = total.n + row.count %}{% endfor %}
+        {% for row in by_status %}
+        <div class="bar-row">
+            <div class="bar-label">{{ row.status }}</div>
+            <div class="bar-track"><div class="bar-fill" style="width:{{ (row.count / total.n * 100)|int }}%"></div></div>
+            <div class="bar-count">{{ row.count }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- By Company -->
+    <div class="glass" style="padding:28px">
+        <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:20px">Applications by Company</div>
+        {% set max_c = namespace(n=1) %}
+        {% for row in by_company %}{% if row.count > max_c.n %}{% set max_c.n = row.count %}{% endif %}{% endfor %}
+        {% for row in by_company %}
+        <div class="bar-row">
+            <div class="bar-label" style="font-size:12px">{{ row.company }}</div>
+            <div class="bar-track"><div class="bar-fill" style="width:{{ (row.count / max_c.n * 100)|int }}%; background: linear-gradient(90deg, var(--accent2), var(--green))"></div></div>
+            <div class="bar-count">{{ row.count }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Candidate summary -->
+<div class="glass" style="margin-bottom:24px">
+    <div style="padding:24px 28px 16px;font-family:'Syne',sans-serif;font-size:16px;font-weight:700">Candidate Summary (Crosstab)</div>
+    <div class="table-wrap">
+    <table>
+        <thead><tr><th>Candidate</th><th>Total Apps</th><th>Interviews</th><th>Offers</th></tr></thead>
+        <tbody>
+        {% for row in by_candidate %}
+        <tr>
+            <td style="font-weight:500">{{ row.name }}</td>
+            <td><span class="badge badge-Applied">{{ row.total_apps }}</span></td>
+            <td><span class="badge badge-Interview">{{ row.interviews }}</span></td>
+            <td><span class="badge badge-Offer">{{ row.offers }}</span></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+
+<!-- Stored procedure result -->
+<div class="glass">
+    <div style="padding:24px 28px 16px">
+        <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700">Active Interviews</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">Retrieved via stored procedure <code style="background:rgba(255,255,255,0.07);padding:2px 6px;border-radius:4px">CALL get_applications_by_status('Interview')</code></div>
+    </div>
+    <div class="table-wrap">
+    <table>
+        <thead><tr><th>App #</th><th>Candidate</th><th>Company</th><th>Job Title</th><th>Status</th><th>Applied</th></tr></thead>
+        <tbody>
+        {% for row in interview_apps %}
+        <tr>
+            <td style="color:var(--muted);font-size:12px">{{ row.app_id }}</td>
+            <td style="font-weight:500">{{ row.candidate }}</td>
+            <td>{{ row.company }}</td>
+            <td>{{ row.job_title }}</td>
+            <td><span class="badge badge-Interview">{{ row.status }}</span></td>
+            <td style="color:var(--muted);font-size:13px">{{ row.applied_date }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty">No active interviews.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endblock %}
